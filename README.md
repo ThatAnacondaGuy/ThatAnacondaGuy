@@ -103,6 +103,17 @@
   <img src="assets/languages.svg" width="100%" alt="Most used languages">
 </p>
 
+<img src="assets/vine.png" width="100%" alt="">
+
+<h2 align="center">Competitive Programming</h2>
+
+<p align="center">
+  <a href="https://leetcode.com/u/ThatAnacondaGuy/"><img src="assets/leetcode.svg" width="407" alt="LeetCode: ThatAnacondaGuy"></a>
+  <a href="https://codeforces.com/profile/DevOpsDreamer"><img src="assets/codeforces.svg" width="407" alt="Codeforces: DevOpsDreamer"></a>
+</p>
+
+<img src="assets/vine.png" width="100%" alt="">
+
 <p align="center">Python by day, pythons by night.</p>
 
 <img src="assets/roots.png" width="100%" alt="">

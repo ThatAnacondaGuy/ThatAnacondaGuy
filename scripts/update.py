@@ -16,6 +16,8 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ART, OUT = ROOT / "art", ROOT / "assets"
 USER = os.environ.get("PROFILE_USER", "ThatAnacondaGuy")
+LEETCODE, CODEFORCES = "ThatAnacondaGuy", "DevOpsDreamer"
+ENOUGH = 10  # solved problems before a card shows numbers
 
 PANEL, EDGE, GOLD, LEAF, TEXT, MUTED = "#0e1a12", "#2f5d34", "#e0a92e", "#6cbf4b", "#d7e6d0", "#8fae8a"
 STILL = "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
@@ -121,6 +123,50 @@ def fetch():
                   "week": w, "day": d["weekday"]}
                  for w, week in enumerate(year["contributionCalendar"]["weeks"]) for d in week["contributionDays"]],
     }
+
+
+# ---------------------------------------------------------------- problem solving sites
+def get(url, body=None):
+    headers = {"User-Agent": "Mozilla/5.0 (profile-updater)", "Content-Type": "application/json", "Referer": url}
+    req = urllib.request.Request(url, json.dumps(body).encode() if body else None, headers)
+    with urllib.request.urlopen(req, timeout=20) as res:
+        return json.load(res)
+
+
+def leetcode():
+    data = get("https://leetcode.com/graphql", {"variables": {"u": LEETCODE}, "query": """query($u:String!){
+      matchedUser(username:$u){submitStatsGlobal{acSubmissionNum{difficulty count}}}
+      userContestRanking(username:$u){rating}}"""})["data"]
+    n = {d["difficulty"]: d["count"] for d in data["matchedUser"]["submitStatsGlobal"]["acSubmissionNum"]}
+    contest = data["userContestRanking"]
+    return {"solved": n["All"], "big": f"{n['All']:,}", "label": "solved", "rows": [("Easy", n["Easy"]), ("Medium", n["Medium"]), ("Hard", n["Hard"])]
+            + ([("Contest", round(contest["rating"]))] if contest else [])}
+
+
+def codeforces():
+    api = "https://codeforces.com/api/"
+    user = get(f"{api}user.info?handles={CODEFORCES}")["result"][0]
+    runs = get(f"{api}user.status?handle={CODEFORCES}")["result"]
+    solved = len({(x["problem"].get("contestId"), x["problem"]["index"]) for x in runs if x.get("verdict") == "OK"})
+    contests = len(get(f"{api}user.rating?handle={CODEFORCES}")["result"])
+    if "rating" in user:
+        return {"solved": solved, "rated": True, "big": str(user["rating"]), "label": user["rank"],
+                "rows": [("Best", user["maxRating"]), ("Solved", solved), ("Contests", contests)]}
+    return {"solved": solved, "big": f"{solved:,}", "label": "solved", "rows": [("Contests", contests)]}
+
+
+def solver_card(site, handle, data):
+    w, h = 407, 150
+    body = panel(w, h) + words(site, 20, 18, 2.6, GOLD) + words(handle, 20, 45, 1.6, MUTED)
+    if data["solved"] < ENOUGH and not data.get("rated"):
+        body += words("Just hatched", 20, 78, 3, LEAF) + words("Numbers grow here as I solve", 20, 114, 1.8, TEXT)
+        return svg(w, h, f"{site}: {handle}, just getting started", body)
+    body += words(data["big"], 20, 72, 5, TEXT)
+    body += words(data["label"], 20, 118, min(2, 180 / width(data["label"], 1)), LEAF)
+    for i, (name, value) in enumerate(data["rows"]):
+        y = 28 + i * 27
+        body += f"<path d='M214 {y + 4}h6v6h-6z' fill='{LEAF}'/>" + words(name, 230, y, 2, TEXT) + words(str(value), w - 20, y, 2, GOLD, "end")
+    return svg(w, h, f"{site}: {handle}, " + ", ".join(f"{a} {b}" for a, b in data["rows"]), body)
 
 
 # ---------------------------------------------------------------- pictures
@@ -269,6 +315,11 @@ def main():
     pictures = {"stats": stats_card(data), "languages": language_card(data), "jungle-year": jungle_year(data), "tech-tree": tech_tree()}
     if not (OUT / "counter.svg").exists() or "--counter" in sys.argv:
         pictures["counter"] = counter(0)
+    for name, site, handle, load in (("leetcode", "LeetCode", LEETCODE, leetcode), ("codeforces", "Codeforces", CODEFORCES, codeforces)):
+        try:
+            pictures[name] = solver_card(site, handle, load())
+        except Exception as problem:  # the site is down or refused: keep the last card
+            print(f"{site} skipped: {type(problem).__name__}")
     for name, picture in pictures.items():
         if picture:
             (OUT / f"{name}.svg").write_text(picture)
