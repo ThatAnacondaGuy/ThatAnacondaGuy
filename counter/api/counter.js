@@ -1,10 +1,8 @@
 // Draws the visitor number on the five pixel snakes.
 // The count itself is kept by Abacus, a free counting service, so there is no database to run.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import template from '../template.js';
 
 const HIT = 'https://abacus.jasoncameron.dev/hit/thatanacondaguy/github-profile';
-const template = readFileSync(join(process.cwd(), 'template.svg'), 'utf8');
 
 const DIGITS = [
   '01110 10001 10011 10101 11001 10001 01110', '00100 01100 00100 00100 00100 00100 01110',
