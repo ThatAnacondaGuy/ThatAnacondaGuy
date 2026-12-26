@@ -24,23 +24,19 @@
   <a href="https://www.reddit.com/user/DevOpsDreamer"><picture>
     <source media="(min-width: 493px) and (max-width: 569px), (min-width: 796px) and (max-width: 872px)" srcset="assets/link-reddit.svg" width="160">
     <source media="(min-width: 570px) and (max-width: 648px), (min-width: 873px) and (max-width: 951px)" srcset="assets/link-reddit.svg" width="114">
-    <img src="assets/link-reddit.svg" width="134" alt="Reddit">
-  </picture></a>
+    <img src="assets/link-reddit.svg" width="134" alt="Reddit"></picture></a>
   <a href="https://leetcode.com/u/ThatAnacondaGuy/"><picture>
     <source media="(min-width: 493px) and (max-width: 569px), (min-width: 796px) and (max-width: 872px)" srcset="assets/link-leetcode.svg" width="160">
     <source media="(min-width: 570px) and (max-width: 648px), (min-width: 873px) and (max-width: 951px)" srcset="assets/link-leetcode.svg" width="114">
-    <img src="assets/link-leetcode.svg" width="134" alt="LeetCode">
-  </picture></a>
+    <img src="assets/link-leetcode.svg" width="134" alt="LeetCode"></picture></a>
   <a href="https://codeforces.com/profile/DevOpsDreamer"><picture>
     <source media="(min-width: 493px) and (max-width: 569px), (min-width: 796px) and (max-width: 872px)" srcset="assets/link-codeforces.svg" width="160">
     <source media="(min-width: 570px) and (max-width: 648px), (min-width: 873px) and (max-width: 951px)" srcset="assets/link-codeforces.svg" width="114">
-    <img src="assets/link-codeforces.svg" width="134" alt="Codeforces">
-  </picture></a>
+    <img src="assets/link-codeforces.svg" width="134" alt="Codeforces"></picture></a>
   <a href="https://orcid.org/0009-0005-4368-6254"><picture>
     <source media="(min-width: 493px) and (max-width: 569px), (min-width: 796px) and (max-width: 872px)" srcset="assets/link-orcid.svg" width="160">
     <source media="(min-width: 570px) and (max-width: 648px), (min-width: 873px) and (max-width: 951px)" srcset="assets/link-orcid.svg" width="114">
-    <img src="assets/link-orcid.svg" width="134" alt="ORCID">
-  </picture></a>
+    <img src="assets/link-orcid.svg" width="134" alt="ORCID"></picture></a>
 </p>
 
 <p align="center">
