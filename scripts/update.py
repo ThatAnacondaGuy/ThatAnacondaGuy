@@ -8,6 +8,7 @@ import json
 import math
 import os
 import pathlib
+import random
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -65,8 +66,14 @@ def many(n, word):
     return f"*{short(n)}* {word}{'' if n == 1 else 's'}"
 
 
-def panel(w, h):
-    return f"<rect width='{w:g}' height='{h:g}' rx='12' fill='{PANEL}'/>"
+def panel(w, h, name):
+    """The black card, with the weather behind whatever is written on it."""
+    card = f"<rect width='{w:g}' height='{h:g}' rx='12' fill='{PANEL}'/>"
+    if SEASON != "winter":
+        return card
+    css, flakes = snow(w, h, name)
+    return (f"{card}<style>{css}</style><clipPath id='card'><rect width='{w:g}' height='{h:g}' rx='12'/></clipPath>"
+            f"<g clip-path='url(#card)'>{''.join(flakes)}</g>{snow_cap(w, name)}")
 
 
 def svg(w, h, label, body, css=""):
@@ -77,6 +84,75 @@ def svg(w, h, label, body, css=""):
 
 def day(value):
     return dt.date.fromisoformat(value)
+
+
+# ---------------------------------------------------------------- seasons
+def season(today):
+    """Only winter has weather so far. The months are India's."""
+    return "winter" if today.month in (12, 1, 2) else ""
+
+
+SEASON = season((dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)).date())
+
+
+def snow(w, h, name, zoom=1, more=1):
+    """Three sheets of snow, far to near, that fall and start again without a jump.
+    The same name always gives the same snow. zoom is for pictures shown smaller than they are drawn."""
+    pick, tall = random.Random(name), h + 16 * zoom
+    drift, sheets = tall * .12, []
+    for i, (area, size, speed, seen) in enumerate(((26000, 2.8, 11, .3), (32000, 4.4, 17, .42), (95000, 6.5, 23, .42))):
+        spots, wide = [], w + 2 * drift
+        for _ in range(max(2, round(wide * tall / zoom ** 2 / area * more))):
+            tries = [(pick.uniform(-drift, w + drift), pick.uniform(0, tall)) for _ in range(8)]
+            spots.append(max(tries, key=lambda p: min((math.dist(p, q) for q in spots), default=0)))  # keeps them apart
+        d = ""
+        for x, y in spots:
+            turn = pick.uniform(0, math.pi / 3)
+            for px, py in ((x, y - 8 * zoom), (x - drift, y - 8 * zoom - tall)):
+                if i < 2:
+                    d += f"M{px:.1f} {py:.1f}h0"
+                    continue
+                for k in range(6):  # six arms, each with two small twigs
+                    a, r = turn + k * math.pi / 3, size * zoom
+                    bx, by = px + math.cos(a) * r * .55, py + math.sin(a) * r * .55
+                    d += f"M{px:.1f} {py:.1f}L{px + math.cos(a) * r:.1f} {py + math.sin(a) * r:.1f}"
+                    d += "".join(f"M{bx:.1f} {by:.1f}l{math.cos(a + s) * r * .36:.1f} {math.sin(a + s) * r * .36:.1f}" for s in (-.95, .95))
+        sheets.append(f"<g class='sway' style='animation-duration:{8 + i * 2}s'><path class='fall' style='animation-duration:{tall / speed / zoom:.1f}s' d='{d}' "
+                      f"fill='none' stroke='#fff' stroke-opacity='{seen}' stroke-width='{(size if i < 2 else 1.1) * zoom:.2f}' stroke-linecap='round'/></g>")
+    css = (f".fall{{animation:fall linear infinite}}@keyframes fall{{to{{transform:translate({drift:.1f}px,{tall:g}px)}}}}"
+           f".sway{{animation:sway ease-in-out infinite alternate}}@keyframes sway{{from{{transform:translateX({-4 * zoom:g}px)}}to{{transform:translateX({4 * zoom:g}px)}}}}")
+    return css, sheets
+
+
+def snow_cap(w, name, top=0, corner=12, deep=7):
+    """Snow resting along the top edge of a card: a thin layer that hangs down in soft rounded lumps."""
+    pick, x, lumps = random.Random(name + " cap"), corner * .35, ""
+    end, base = w - x, top + deep * .55
+    while x < end:
+        wide = pick.uniform(2.2, 7.5) * deep
+        if end - x - wide < 2.2 * deep:
+            wide = end - x
+        hang = base + min(wide * .42, deep * pick.uniform(.55, 1.5))
+        lumps += f"C{x + wide * .12:.1f} {hang:.1f} {x + wide * .88:.1f} {hang:.1f} {x + wide:.1f} {base:.1f}"
+        x += wide
+    side = top + corner * .55
+    d = (f"M{corner * .35:.1f} {base:.1f}{lumps}L{w - .3:g} {side:.1f}Q{w - corner * .3:.1f} {top} {w - corner} {top}H{corner}Q{corner * .3:.1f} {top} .3 {side:.1f}z")
+    return f"<path transform='translate(0 {deep * .16:.1f})' d='{d}' fill='#8fa3c4' fill-opacity='.55'/><path d='{d}' fill='#f3f6fb'/>"
+
+
+def avatar():
+    """The portrait, with snow falling behind and in front, but never over the face."""
+    art = (ART / "avatar.svg").read_text()
+    if SEASON != "winter":
+        return art
+    css, behind = snow(560, 864, "avatar", 1.87, 3)
+    _, (_, *front) = snow(560, 864, "avatar front", 1.87, 1.6)
+    masks = ("<filter id='blur' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='16'/></filter>"
+             "<mask id='back'><rect x='26' y='26' width='508' height='812' fill='#fff' filter='url(#blur)'/></mask>"
+             "<mask id='front'><g filter='url(#blur)'><rect x='26' y='26' width='508' height='812' fill='#fff'/><ellipse cx='356' cy='158' rx='92' ry='104'/></g></mask>")
+    start = art.index("<image")
+    return (art[:start] + f"<style>{css}</style>{masks}<g mask='url(#back)'>{''.join(behind)}</g>"
+            + art[start:].replace("</svg>", f"<g mask='url(#front)'>{''.join(front)}</g></svg>"))
 
 
 # ---------------------------------------------------------------- GitHub data
@@ -201,7 +277,7 @@ def codeforces():
 
 def solver_card(site, handle, data):
     w, h = 407, 132
-    body = panel(w, h) + text(24, 38, site, 19, 700, GOLD) + text(w - 24, 38, handle, 13.5, 500, MUTED, "end")
+    body = panel(w, h, site) + text(24, 38, site, 19, 700, GOLD) + text(w - 24, 38, handle, 13.5, 500, MUTED, "end")
     if data["solved"] < ENOUGH and not data.get("rated"):
         body += text(24, 84, "Just hatched", 24, 700) + text(24, 108, "Numbers grow here as I solve", 14, 500, MUTED)
         return svg(w, h, f"{site}: {handle}, just getting started", body)
@@ -248,7 +324,7 @@ def stats_card(data):
     w, h, run = 500, 366, data["streak"]
     rows = [("star", "Stars earned", data["stars"], ""), ("commit", "Commits", data["commits"], ""), ("pull", "Pull requests", data["prs"], ""),
             ("issue", "Issues", data["issues"], ""), ("fork", "Contributed to", data["contributed"], "last year")]
-    body = panel(w, h) + text(28, 46, "Aniket's GitHub Stats", 21, 700, GOLD)
+    body = panel(w, h, "stats") + text(28, 46, "Aniket's GitHub Stats", 21, 700, GOLD)
     for i, (sign, name, value, note) in enumerate(rows):
         y = 84 + i * 29
         body += icon(sign, 28, y - 14) + text(58, y, name, 16) + text(296, y, short(value), 16, 700, CREAM, "end")
@@ -358,7 +434,7 @@ def info_card(data, small=False):
     h = (y + 48 + step * 2 if small else end) + 28
     label = (f"Aniket on GitHub: {data['commits']} commits, {data['prs']} pull requests, {data['issues']} issues, {data['repos']} repositories, {data['stars']} stars, "
              f"{data['followers']} followers. Most used languages: " + ", ".join(f"{a} {b / total * 100:.0f}%" for a, b in langs[:5]))
-    return svg(w, h, label, panel(w, h) + body, ".d{animation:d 5s ease-in-out infinite}@keyframes d{0%,30%,100%{opacity:1}12%{opacity:.45}}")
+    return svg(w, h, label, panel(w, h, "info") + body, ".d{animation:d 5s ease-in-out infinite}@keyframes d{0%,30%,100%{opacity:1}12%{opacity:.45}}")
 
 
 def skin(data):
@@ -366,7 +442,7 @@ def skin(data):
     w, h, dx, dy, ox, oy = 846, 486, 13, 6.6, 114, 78
     days, facts, run, tall = data["days"], highlights(data), data["streak"], 74
     most = max(d["n"] for d in days) or 1
-    body, weeks = panel(w, h), {}
+    body, weeks = panel(w, h, "year"), {}
     for d in days:
         weeks.setdefault(d["week"], []).append(d)
     for week, group in sorted(weeks.items()):
@@ -435,8 +511,23 @@ def tech_card(small=False):
             k += 1
         y += (tall + gap) * ((len(tools) - 1) // fit + 1) - gap + 32
     h = y - 8
-    return svg(w, h, "Tech stack. " + " ".join(f"{n}, {a}: {', '.join(t)}." for n, a, t in TECH), panel(w, h) + body,
+    return svg(w, h, "Tech stack. " + " ".join(f"{n}, {a}: {', '.join(t)}." for n, a, t in TECH), panel(w, h, "tech") + body,
                ".l{animation:l 8s ease-in-out infinite}@keyframes l{0%,16%,100%{transform:translateY(0)}8%{transform:translateY(-3px)}}")
+
+
+LINKS = ["Reddit", "LeetCode", "Codeforces", "ORCID"]  # the web addresses are in README.md
+
+
+def link_tile(name, place):
+    """A logo and a name. One picture each, because every tile opens its own page.
+    The empty 2 above and below keep stacked rows apart."""
+    w, h, logo = 134, 50, ICONS["logos"][name]
+    x = (w - 22 - 9 - width(name, 15)) / 2
+    return svg(w, h, name, f"<rect x='.5' y='2.5' width='{w - 1}' height='{h - 5}' rx='9' fill='{PANEL}' stroke='#4a3a24'/>"
+               + (snow_cap(w, name, 2, 9, 4.2) if SEASON == "winter" else "")
+               + f"<svg class='l' style='animation-delay:{place * .3:.1f}s' x='{x:.1f}' y='14' width='22' height='22' viewBox='{logo['box']}'>{logo['art']}</svg>"
+               + text(round(x + 31, 1), 30.2, name),
+               ".l{animation:l 8s ease-in-out infinite}@keyframes l{0%,16%,100%{transform:translateY(0)}8%{transform:translateY(-2px)}}")
 
 
 def divider():
@@ -451,7 +542,8 @@ def main():
     data = fetch()
     OUT.mkdir(exist_ok=True)
     pictures = {"stats": stats_card(data), "info": info_card(data), "info-small": info_card(data, True), "year": skin(data),
-                "tech": tech_card(), "tech-small": tech_card(True), "divider": divider()}
+                "tech": tech_card(), "tech-small": tech_card(True), "divider": divider(), "avatar": avatar()}
+    pictures.update({f"link-{name.lower()}": link_tile(name, i) for i, name in enumerate(LINKS)})
     for name, site, handle, load in (("leetcode", "LeetCode", LEETCODE, leetcode), ("codeforces", "Codeforces", CODEFORCES, codeforces)):
         try:
             pictures[name] = solver_card(site, handle, load())
