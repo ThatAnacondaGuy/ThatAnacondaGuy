@@ -1,14 +1,13 @@
 """Redraws the live parts of the profile from GitHub data.
 
-Needs only Python and a GITHUB_TOKEN. The pictures in art/ are the owner's own
-pixel art; this script places them and writes the numbers.
+Needs only Python and a GITHUB_TOKEN.
 """
 import base64
 import datetime as dt
 import json
+import math
 import os
 import pathlib
-import random
 import re
 import sys
 import urllib.request
@@ -19,66 +18,60 @@ USER = os.environ.get("PROFILE_USER", "ThatAnacondaGuy")
 LEETCODE, CODEFORCES = "ThatAnacondaGuy", "DevOpsDreamer"
 ENOUGH = 10  # solved problems before a card shows numbers
 
-PANEL, EDGE, GOLD, LEAF, TEXT, MUTED = "#0e1a12", "#2f5d34", "#e0a92e", "#6cbf4b", "#d7e6d0", "#8fae8a"
-STILL = "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
+# colours taken from the avatar: black hoodie, gold python
+PANEL, LINE, GOLD, CREAM, MUTED = "#070506", "#2b2522", "#e9b44c", "#f6eedd", "#a99d8f"
 LEVELS = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
+WIDTHS = json.loads((ART / "widths.json").read_text())
+FONT = base64.b64encode((ART / "hanken-grotesk.woff2").read_bytes()).decode()
+CSS = ("@font-face{font-family:HG;font-weight:300 700;src:url(data:font/woff2;base64," + FONT + ") format('woff2')}"
+       "text{font-family:HG,'Segoe UI',Helvetica,Arial,sans-serif;font-kerning:none}")
+STILL = "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
 
-# 5x7 pixel letters, one row per group
-FONT = {k: v.split() for k, v in {
+# Lucide icons (ISC licence), 24x24
+ICONS = {
+    "commit": "<circle cx='12' cy='12' r='3'/><path d='M3 12h6M15 12h6'/>",
+    "pull": "<circle cx='18' cy='18' r='3'/><circle cx='6' cy='6' r='3'/><path d='M13 6h3a2 2 0 0 1 2 2v7M6 9v12'/>",
+    "merge": "<circle cx='18' cy='18' r='3'/><circle cx='6' cy='6' r='3'/><path d='M6 21V9a9 9 0 0 0 9 9'/>",
+    "users": "<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87'/><circle cx='9' cy='7' r='4'/>",
+    "repo": "<path d='M18 19a5 5 0 0 1-5-5v8M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v5'/><circle cx='13' cy='12' r='2'/><circle cx='20' cy='19' r='2'/>",
+}
+
+# 5x7 pixel digits for the cards the snakes hold
+DIGITS = {k: v.split() for k, v in {
     "0": "01110 10001 10011 10101 11001 10001 01110", "1": "00100 01100 00100 00100 00100 00100 01110",
     "2": "01110 10001 00001 00110 01000 10000 11111", "3": "11110 00001 00001 01110 00001 00001 11110",
     "4": "00010 00110 01010 10010 11111 00010 00010", "5": "11111 10000 11110 00001 00001 10001 01110",
     "6": "01110 10000 10000 11110 10001 10001 01110", "7": "11111 00001 00010 00100 01000 01000 01000",
     "8": "01110 10001 10001 01110 10001 10001 01110", "9": "01110 10001 10001 01111 00001 00001 01110",
-    "A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110",
-    "C": "01111 10000 10000 10000 10000 10000 01111", "D": "11110 10001 10001 10001 10001 10001 11110",
-    "E": "11111 10000 10000 11110 10000 10000 11111", "F": "11111 10000 10000 11110 10000 10000 10000",
-    "G": "01111 10000 10000 10011 10001 10001 01111", "H": "10001 10001 10001 11111 10001 10001 10001",
-    "I": "01110 00100 00100 00100 00100 00100 01110", "J": "00111 00010 00010 00010 00010 10010 01100",
-    "K": "10001 10010 10100 11000 10100 10010 10001", "L": "10000 10000 10000 10000 10000 10000 11111",
-    "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10011 10001 10001 10001",
-    "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000",
-    "Q": "01110 10001 10001 10001 10101 10010 01101", "R": "11110 10001 10001 11110 10100 10010 10001",
-    "S": "01111 10000 10000 01110 00001 00001 11110", "T": "11111 00100 00100 00100 00100 00100 00100",
-    "U": "10001 10001 10001 10001 10001 10001 01110", "V": "10001 10001 10001 10001 10001 01010 00100",
-    "W": "10001 10001 10001 10101 10101 11011 10001", "X": "10001 10001 01010 00100 01010 10001 10001",
-    "Y": "10001 10001 01010 00100 00100 00100 00100", "Z": "11111 00001 00010 00100 01000 10000 11111",
-    ".": "00000 00000 00000 00000 00000 01100 01100", ",": "00000 00000 00000 00000 01100 00100 01000",
-    "%": "11001 11001 00010 00100 01000 10011 10011", "-": "00000 00000 00000 11111 00000 00000 00000",
-    "+": "00000 00100 00100 11111 00100 00100 00000", "#": "01010 01010 11111 01010 11111 01010 01010",
-    "'": "00100 00100 00000 00000 00000 00000 00000", "/": "00001 00001 00010 00100 01000 10000 10000",
 }.items()}
 
 
-def width(text, size):
-    return max(0, (6 * len(text) - 1) * size)
+def width(text, size, weight=500):
+    return sum(WIDTHS[str(weight)].get(c, 560) for c in str(text)) * size / 1000
 
 
-def words(text, x, y, size=2, fill=TEXT, anchor="start"):
-    """Pixel text with its top left corner at x, y."""
-    text = text.upper()
-    x -= {"start": 0, "middle": width(text, size) / 2, "end": width(text, size)}[anchor]
-    d = "".join(
-        f"M{x + (i * 6 + run.start()) * size:g} {y + j * size:g}h{len(run[0]) * size:g}v{size:g}h-{len(run[0]) * size:g}z"
-        for i, ch in enumerate(text) for j, row in enumerate(FONT.get(ch, [])) for run in re.finditer("1+", row))
-    return f"<path d='{d}' fill='{fill}'/>"
+def text(x, y, content, size=15, weight=500, fill=CREAM, anchor="start"):
+    content = str(content).replace("&", "&amp;").replace("<", "&lt;")
+    return f"<text x='{x:g}' y='{y:g}' font-size='{size:g}' font-weight='{weight}' fill='{fill}' text-anchor='{anchor}'>{content}</text>"
 
 
-def panel(w, h, fill=PANEL, edge=EDGE, x=0, y=0, s=4):
-    """A box with stepped pixel corners."""
-    def shape(i):
-        a, b, c, d = x + i, y + i, x + w - i, y + h - i
-        return f"M{a + s} {b}H{c - s}v{s}h{s}V{d - s}h-{s}v{s}H{a + s}v-{s}h-{s}V{b + s}h{s}z"
-    return f"<path d='{shape(0)}' fill='{edge}'/><path d='{shape(s / 2)}' fill='{fill}'/>"
+def icon(name, x, y, size=18):
+    return (f"<g transform='translate({x} {y}) scale({size / 24:g})' fill='none' stroke='{GOLD}' stroke-width='2' "
+            f"stroke-linecap='round' stroke-linejoin='round'>{ICONS[name]}</g>")
+
+
+def panel(w, h):
+    return f"<rect width='{w:g}' height='{h:g}' rx='12' fill='{PANEL}'/>"
 
 
 def svg(w, h, label, body, css=""):
-    return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w:g} {h:g}' role='img' aria-label='{label}'>"
-            f"<style>{css}{STILL}</style>{body}</svg>")
+    label = label.replace("&", "&amp;").replace("'", "&#39;")
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w:g} {h:g}' width='{w:g}' height='{h:g}' role='img' "
+            f"aria-label='{label}'><style>{CSS}{css}{STILL}</style>{body}</svg>")
 
 
-def art(name):
-    return "data:image/png;base64," + base64.b64encode((ART / f"{name}.png").read_bytes()).decode()
+def day(value):
+    return dt.date.fromisoformat(value)
 
 
 # ---------------------------------------------------------------- GitHub data
@@ -156,163 +149,172 @@ def codeforces():
 
 
 def solver_card(site, handle, data):
-    w, h = 407, 150
-    body = panel(w, h) + words(site, 20, 18, 2.6, GOLD) + words(handle, 20, 45, 1.6, MUTED)
+    w, h = 407, 132
+    body = panel(w, h) + text(24, 38, site, 19, 700, GOLD) + text(w - 24, 38, handle, 13.5, 500, MUTED, "end")
     if data["solved"] < ENOUGH and not data.get("rated"):
-        body += words("Just hatched", 20, 78, 3, LEAF) + words("Numbers grow here as I solve", 20, 114, 1.8, TEXT)
+        body += text(24, 84, "Just hatched", 24, 700) + text(24, 108, "Numbers grow here as I solve", 14, 500, MUTED)
         return svg(w, h, f"{site}: {handle}, just getting started", body)
-    body += words(data["big"], 20, 72, 5, TEXT)
-    body += words(data["label"], 20, 118, min(2, 180 / width(data["label"], 1)), LEAF)
-    for i, (name, value) in enumerate(data["rows"]):
-        y = 28 + i * 27
-        body += f"<path d='M214 {y + 4}h6v6h-6z' fill='{LEAF}'/>" + words(name, 230, y, 2, TEXT) + words(str(value), w - 20, y, 2, GOLD, "end")
+    body += text(24, 88, data["big"], 36, 700) + text(24, 110, data["label"][:1].upper() + data["label"][1:], 13.5, 500, MUTED)
+    x = w - 24
+    for name, value in reversed(data["rows"]):
+        body += text(x, 86, value, 19, 700, CREAM, "end") + text(x, 110, name, 12.5, 500, MUTED, "end")
+        x -= max(width(value, 19, 700), width(name, 12.5)) + 16
     return svg(w, h, f"{site}: {handle}, " + ", ".join(f"{a} {b}" for a, b in data["rows"]), body)
 
 
 # ---------------------------------------------------------------- pictures
+def mix(a, b, t):
+    p, q = (([int(c[i:i + 2], 16) for i in (1, 3, 5)]) for c in (a, b))
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(p, q))
+
+
+def gold(t):
+    """Sleepy brown to bright gold, for how busy a day was."""
+    stops = [(0, "#7d5626"), (.35, "#b8802e"), (.7, "#e9b44c"), (1, "#ffdf90")]
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
+        if t <= b:
+            return mix(ca, cb, (t - a) / (b - a))
+    return stops[-1][1]
+
+
+def highlights(data):
+    best = max(data["days"], key=lambda d: d["n"])
+    months, weekdays, run, longest = {}, [0] * 7, 0, 0
+    for d in data["days"]:
+        months[d["date"][:7]] = months.get(d["date"][:7], 0) + d["n"]
+        weekdays[d["day"]] += d["n"]
+        run = run + 1 if d["n"] else 0
+        longest = max(longest, run)
+    month = max(months, key=months.get)
+    return {"best": best["n"], "best_day": f"{day(best['date']).day} {day(best['date']):%B}", "month": months[month],
+            "month_name": f"{day(month + '-01'):%B}", "active": sum(d["n"] > 0 for d in data["days"]), "streak": longest,
+            "weekday": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][weekdays.index(max(weekdays))]}
+
+
 def stats_card(data):
-    w, h = 440, 176
-    rows = [("Commits", data["commits"]), ("Pull requests", data["prs"]), ("Merged", data["merged"]),
-            ("Contributed to", data["contributed"]), ("Public repos", data["repos"])]
-    body = panel(w, h) + words("Aniket's GitHub stats", 20, 18, 2, GOLD)
-    for i, (name, value) in enumerate(rows):
-        y = 50 + i * 23
-        body += f"<path d='M20 {y + 4}h6v6h-6z' fill='{LEAF}'/>" + words(name, 36, y, 2, TEXT) + words(f"{value:,}", 278, y, 2, GOLD, "end")
-    total = sum(data["languages"].values())
+    w, h, facts = 500, 366, highlights(data)
+    rows = [("commit", "Commits", data["commits"]), ("pull", "Pull requests", data["prs"]), ("merge", "Merged", data["merged"]),
+            ("users", "Contributed to", data["contributed"]), ("repo", "Public repos", data["repos"])]
+    body = panel(w, h) + text(28, 46, "Aniket's GitHub Stats", 21, 700, GOLD)
+    for i, (sign, name, value) in enumerate(rows):
+        y = 84 + i * 29
+        body += icon(sign, 28, y - 14) + text(58, y, name, 16) + text(292, y, f"{value:,}", 16, 700, CREAM, "end")
+    total, cx, cy = sum(data["languages"].values()), 404, 126
     if total:
         top = max(data["languages"], key=data["languages"].get)
-        share = data["languages"][top] / total
-        cx, cy, r, n = 358, 98, 52, 28
-        import math
-        for i in range(n):
-            a = -math.pi / 2 + 2 * math.pi * i / n
-            x, y = round((cx + r * math.cos(a)) / 2) * 2, round((cy + r * math.sin(a)) / 2) * 2
-            body += f"<path d='M{x - 4} {y - 4}h8v8h-8z' fill='{GOLD if i < round(share * n) else '#24402a'}'/>"
-        body += words(f"{share * 100:.0f}%", cx, cy - 16, 3, TEXT, "middle") + words(top, cx, cy + 12, 2, MUTED, "middle")
-    return svg(w, h, "GitHub stats: " + ", ".join(f"{a} {b}" for a, b in rows), body)
+        share, n = data["languages"][top] / total, 30
+        for i in range(n):  # a ring of scales
+            lit = i < round(share * n)
+            body += (f"<path d='M0 -8.5L5.6 0L0 8.5L-5.6 0z' transform='translate({cx} {cy}) rotate({360 / n * (i + .5):.1f}) translate(0 -57)' "
+                     f"fill='{gold(.45 + .55 * i / max(1, share * n)) if lit else '#241d1a'}'/>")
+        body += text(cx, cy + 6, f"{share * 100:.0f}%", 31, 700, CREAM, "middle") + text(cx, cy + 26, top, 14.5, 500, MUTED, "middle")
+    body += f"<path d='M28 234H472M178.500 254V342M321.500 254V342' stroke='{LINE}' fill='none'/>"
+    for x, value, name, when in ((103, f"{data['total']:,}", "Contributions", "Last 12 months"),
+                                 (250, facts["best"], "Biggest day", facts["best_day"]),
+                                 (397, facts["month"], "Best month", facts["month_name"])):
+        body += text(x, 288, value, 35, 700, GOLD, "middle") + text(x, 315, name, 15, 500, CREAM, "middle") + text(x, 335, when, 13, 500, MUTED, "middle")
+    label = "GitHub stats: " + ", ".join(f"{a} {b}" for _, a, b in rows)
+    return svg(w, h, f"{label}. {data['total']} contributions in the last 12 months, biggest day {facts['best']} on {facts['best_day']}", body)
 
 
-def language_card(data):
-    colours = {"Python": "#f2c230", "TypeScript": "#3d8fd9", "HTML": "#e2662f", "JavaScript": "#a9cc3a", "C++": "#d8557f",
-               "CSS": "#9067d6", "C": "#7f9aa8", "Shell": "#5fb08a", "TeX": "#5aa23c"}
-    total = sum(data["languages"].values())
-    if not total:
-        return None
-    top = sorted(data["languages"].items(), key=lambda kv: -kv[1])[:6]
-    w, h, cells = 830, 116, 88
-    body = panel(w, h) + words("Most used languages", 20, 18, 2, GOLD)
-    ends, run = [], 0
-    for name, size in top:
-        run += size / total
-        ends.append((run, colours.get(name, MUTED)))
-    for i in range(cells):
-        colour = next((c for end, c in ends if (i + .5) / cells <= end), "#24402a")
-        body += f"<path d='M{20 + i * 9} 46h8v14h-8z' fill='{colour}'/>"
-    x = 20
-    for name, size in top:
-        label = f"{name} {size / total * 100:.0f}%"
-        body += f"<path d='M{x} 80h10v10h-10z' fill='{colours.get(name, MUTED)}'/>" + words(label, x + 16, 79, 1.6, TEXT)
-        x += 16 + width(label, 1.6) + 20
-    return svg(w, h, "Most used languages: " + ", ".join(f"{n} {s / total * 100:.0f}%" for n, s in top), body)
-
-
-def jungle_year(data):
-    rng = random.Random(3)
-    days, dx, dy = data["days"], 33.5, 16.9
-    weeks = max(d["week"] for d in days) + 1
-    ox, oy, tall = 7 * dx + 6, 80, 160
-    w, h = (weeks + 7) * dx + 30, oy + (weeks + 5) * dy + tall + 6
-    grow = {2: (44, 103, 1.25), 3: (44, 97, 1.55), 4: (44, 97, 1.5)}
-    defs = "".join(f"<image id='{k}' width='88' height='{tall}' href='{art(k)}'/>" for k in ("t0", "f1", "u2", "u3", "u4"))
-
-    def block(level, x, y, cls=True):
-        delay = f" style='animation-delay:-{rng.uniform(0, 6):.1f}s'"
-        if level == 1:
-            return f"<g transform='translate({x:.1f} {y:.1f})'><use href='#f1' class='n'{delay}/></g>"
-        px, py, k = grow[level]
-        return (f"<g transform='translate({x:.1f} {y:.1f}) translate({px} {py}) scale({k}) translate({-px} {-py})'>"
-                f"<use href='#u{level}' class='s{level}'{delay}/></g>")
-
-    ground, plants = "", ""
-    for d in sorted(days, key=lambda d: (d["week"] + d["day"], d["week"])):
-        x, y = ox + (d["week"] - d["day"]) * dx - 10, oy + (d["week"] + d["day"]) * dy
-        ground += f"<use href='#t0' x='{x:.1f}' y='{y:.1f}'/>"
-        if d["level"]:
-            plants += block(d["level"], x, y)
-    best = max(days, key=lambda d: d["n"])
-    months = {}
+def skin(data):
+    """The year as python skin: one scale per day, taller and brighter when busier."""
+    w, h, dx, dy, ox, oy = 846, 486, 13, 6.6, 114, 78
+    days, facts, tall = data["days"], highlights(data), 74
+    most = max(d["n"] for d in days) or 1
+    body, weeks = panel(w, h), {}
     for d in days:
-        months[d["date"][:7]] = months.get(d["date"][:7], 0) + d["n"]
-    busiest = max(months, key=months.get)
-    day = lambda s: dt.date.fromisoformat(s)
-    tx, out = w * .565, words("This year in the jungle", w * .565, 40, 5.2, LEAF)
-    for i, (n, label) in enumerate([
-            (data["total"], "contributions"), (sum(d["n"] > 0 for d in days), "days active"),
-            (best["n"], f"on the biggest day, {day(best['date']).day} {day(best['date']):%b}"),
-            (months[busiest], f"in the busiest month, {day(busiest + '-01'):%b}")]):
-        y = 104 + i * 48
-        out += words(str(n), tx, y, 4.4, GOLD) + words(label, tx + width(str(n), 4.4) + 24, y, 4.4, "#7d8f7a")
+        weeks.setdefault(d["week"], []).append(d)
+    for week, group in sorted(weeks.items()):
+        out = ""
+        for d in sorted(group, key=lambda d: d["day"]):
+            x, y = ox + (week - d["day"]) * dx, oy + (week + d["day"]) * dy
+            if d["n"]:
+                t = math.sqrt(d["n"] / most)
+                up, face = 5 + t * tall, gold(t)
+                left, right = mix(face, "#7a4205", .62), mix(face, "#3a1d04", .78)
+            else:  # quiet days show the skin itself: dark blotches, left and right in turn
+                r = min(math.hypot((week - c) / 2.3, (d["day"] - side) / 2.4) for k in range(-1, 14) for c, side in ((k * 5, 6 * (k % 2)),))
+                up, face = 3, "#1b1411" if r < 1 else "#4d3721"
+                left, right = mix(face, "#000000", .4), mix(face, "#000000", .6)
+            a, b, y = dx * .9, dy * .9, y - up
+            out += (f"<path d='M{x - a:.1f} {y:.1f}v{up:.1f}l{a:.1f} {b:.1f}v-{up:.1f}z' fill='{left}'/>"
+                    f"<path d='M{x + a:.1f} {y:.1f}v{up:.1f}l-{a:.1f} {b:.1f}v-{up:.1f}z' fill='{right}'/>"
+                    f"<path d='M{x:.1f} {y - b:.1f}l{a:.1f} {b:.1f}l-{a:.1f} {b:.1f}l-{a:.1f} -{b:.1f}z' fill='{face}'/>")
+        body += f"<g class='w' style='animation-delay:{week * .11 - 9:.2f}s'>{out}</g>"
     seen = set()
     for d in days:
         if d["day"] == 0 and int(d["date"][8:]) <= 7 and d["date"][:7] not in seen:
             seen.add(d["date"][:7])
-            out += words(f"{day(d['date']):%b}", ox + (d["week"] - 6) * dx - 22, oy + (d["week"] + 6) * dy + 130, 3.6, "#7d8f7a", "end")
-    # key: what each block means
-    kx, ky = 60, h - 320
-    out += words("quiet", kx, ky + 118, 3.6, "#7d8f7a")
-    for level in range(5):
-        x = kx + 110 + level * 118
-        out += f"<use href='#t0' x='{x}' y='{ky}'/>" + (block(level, x, ky) if level else "")
-    out += words("busy", kx + 110 + 5 * 118, ky + 118, 3.6, "#7d8f7a")
-    css = "".join(f".s{k}{{transform-origin:44px {o}px;animation:s{k} {t}s ease-in-out infinite alternate}}"
-                  f"@keyframes s{k}{{from{{transform:skewX(-{a}deg)}}to{{transform:skewX({a}deg)}}}}"
-                  for k, o, t, a in ((2, 103, 4.2, 3.2), (3, 97, 5, 2.2), (4, 97, 6, 1.9)))
-    css += (".n{animation:n 3.4s ease-in-out infinite alternate}"
-            "@keyframes n{from{transform:translateX(-2px)}to{transform:translateX(2.5px)}}")
-    return svg(round(w), round(h), f"{data['total']} contributions in the last year, drawn as a jungle",
-               f"<defs>{defs}</defs>{ground}{plants}{out}", css)
+            body += text(ox + (d["week"] - 7) * dx - 4, oy + (d["week"] + 7) * dy + 14, f"{day(d['date']):%b}", 12.5, 500, MUTED, "end")
+    x = 512
+    body += text(x, 50, "My year in scales", 24, 700, GOLD) + text(x, 74, "One scale is one day. Busy days rise and turn gold.", 13.5, 500, MUTED)
+    for i, (value, name) in enumerate(((facts["active"], "days active"), (facts["streak"], "days in a row, my best"), (facts["weekday"], "is my busiest day"))):
+        y = 110 + i * 27
+        body += text(x, y, value, 18, 700) + text(x + width(value, 18, 700) + 8, y, name, 15, 500, MUTED)
+    total = sum(data["languages"].values())
+    if total:
+        top = sorted(data["languages"].items(), key=lambda kv: -kv[1])[:5]
+        body += text(28, 326, "Languages", 17, 700, GOLD)
+        for i, (name, size) in enumerate(top):
+            y, long = 353 + i * 23, max(4, 112 * size / top[0][1])
+            body += (text(28, y, name, 14) + f"<rect x='116' y='{y - 9}' width='{long:.1f}' height='8' rx='4' fill='{GOLD}'/>"
+                     + text(124 + long, y, f"{size / total * 100:.0f}%", 13, 500, MUTED))
+    css = ".w{animation:w 7s ease-in-out infinite}@keyframes w{0%,38%,100%{transform:translateY(0)}19%{transform:translateY(-4px)}}"
+    return svg(w, h, f"{data['total']} contributions in the last year, drawn as python skin with one scale per day. "
+               f"{facts['active']} days active, best streak {facts['streak']} days, busiest on {facts['weekday']}s", body, css)
 
 
 TECH = [
-    ("Fruit", "AI and machine learning", "#e0a92e", "#2b210c", ["PyTorch", "LightGBM", "scikit-learn", "Transformers", "Ollama"]),
-    ("Leaves", "what people see", "#6cbf4b", "#12260f", ["React", "TypeScript", "Tailwind", "Vite", "HTML", "CSS"]),
-    ("Trunk", "the logic", "#b9814a", "#26180d", ["Python", "FastAPI", "Node.js", "Express", "C++"]),
-    ("Roots", "data and hardware", "#9a7a62", "#1d1511", ["DuckDB", "MongoDB", "InfluxDB", "Redis", "Docker", "MQTT", "ESP32"]),
+    ("Fangs", "AI and machine learning", ["PyTorch", "LightGBM", "scikit-learn", "Transformers", "Ollama"]),
+    ("Skin", "What people see", ["React", "TypeScript", "Tailwind", "Vite", "HTML", "CSS"]),
+    ("Spine", "The logic", ["Python", "FastAPI", "Node.js", "Express", "C++"]),
+    ("Belly", "Data and hardware", ["DuckDB", "MongoDB", "InfluxDB", "Redis", "Docker", "MQTT", "ESP32"]),
 ]
 
 
-def tech_tree():
-    w, h, k = 830, 446, 2.75
-    body = panel(w, h)
-    body += (f"<g transform='translate(6 8) scale({k})'><image width='88' height='160' href='{art('t0')}' style='image-rendering:pixelated'/>"
-             f"<image class='s' width='88' height='160' href='{art('u4')}' style='image-rendering:pixelated'/></g>")
-    left, y = 276, 24
-    for name, about, colour, fill, tools in TECH:
-        body += words(name, left, y, 2.6, colour) + words(about, left + width(name, 2.6) + 18, y + 4, 2, MUTED)
-        x, line = left, y + 30
+def tech_card():
+    w, left, y, body = 846, 230, 28, ""
+    for i, (name, about, tools) in enumerate(TECH):
+        if i:
+            body += f"<path d='M28 {y - 20}H{w - 28}' stroke='{LINE}'/>"
+        body += text(28, y + 17, name, 21, 700, GOLD) + text(28, y + 38, about, 14, 500, MUTED)
+        x, line = left, y
         for tool in tools:
-            cw = width(tool, 2) + 18
-            if x + cw > w - 16:
-                x, line = left, line + 36
-            body += panel(cw, 30, fill, colour, x, line) + words(tool, x + 9, line + 8, 2, TEXT)
-            x += cw + 6
-        y = line + 52
-    css = ".s{transform-origin:44px 97px;animation:s 6s ease-in-out infinite alternate}@keyframes s{from{transform:skewX(-1.6deg)}to{transform:skewX(1.6deg)}}"
-    return svg(w, h, "Tech stack. " + " ".join(f"{n}: {', '.join(t)}." for n, _, _, _, t in TECH), body, css)
+            cw = width(tool, 15) + 26
+            if x + cw > w - 28:
+                x, line = left, line + 44
+            body += (f"<rect x='{x + .5:.1f}' y='{line + .5}' width='{cw:.1f}' height='35' rx='8' fill='#171211' stroke='#3d3128'/>"
+                     + text(x + .5 + cw / 2, line + 23.5, tool, 15, 500, CREAM, "middle"))
+            x += cw + 9
+        y = line + 36 + 40
+    h = y - 12
+    return svg(w, h, "Tech stack. " + " ".join(f"{n}, {a}: {', '.join(t)}." for n, a, t in TECH), panel(w, h) + body)
+
+
+def divider():
+    """A short run of scales between sections."""
+    body = "".join(f"<path class='d' style='animation-delay:{abs(i) * .18:.2f}s' d='M{120 + i * 15} {12 - s}l{s * .72:.1f} {s}l-{s * .72:.1f} {s}l-{s * .72:.1f} -{s}z' fill='{gold(1 - abs(i) / 8)}'/>"
+                   for i in range(-6, 7) for s in (9 - abs(i) * 1.1,))
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' width='240' height='24' role='img' aria-label=''>"
+            f"<style>.d{{animation:d 5s ease-in-out infinite}}@keyframes d{{0%,30%,100%{{opacity:1}}12%{{opacity:.45}}}}{STILL}</style>{body}</svg>")
 
 
 def counter(number):
     """The still copy used until the live counter is online."""
     digits = f"{min(number, 99999):05d}"
-    return re.sub(r"\{\{(\d),([\d.]+),([\d.]+)\}\}",
-                  lambda m: words(digits[int(m[1])], float(m[2]) - 5, float(m[3]) - 7, 2, "#3a2c22"),
-                  (ROOT / "counter" / "template.svg").read_text())
+
+    def card(m):
+        x, y = float(m[2]) - 5, float(m[3]) - 7
+        d = "".join(f"M{x + i * 2:g} {y + j * 2:g}h2v2h-2z" for j, row in enumerate(DIGITS[digits[int(m[1])]]) for i, on in enumerate(row) if on == "1")
+        return f"<path d='{d}' fill='#3a2c22'/>"
+    return re.sub(r"\{\{(\d),([\d.]+),([\d.]+)\}\}", card, (ROOT / "counter" / "template.svg").read_text())
 
 
 def main():
     data = fetch()
     OUT.mkdir(exist_ok=True)
-    pictures = {"stats": stats_card(data), "languages": language_card(data), "jungle-year": jungle_year(data), "tech-tree": tech_tree()}
+    pictures = {"stats": stats_card(data), "year": skin(data), "tech": tech_card(), "divider": divider()}
     if not (OUT / "counter.svg").exists() or "--counter" in sys.argv:
         pictures["counter"] = counter(0)
     for name, site, handle, load in (("leetcode", "LeetCode", LEETCODE, leetcode), ("codeforces", "Codeforces", CODEFORCES, codeforces)):
