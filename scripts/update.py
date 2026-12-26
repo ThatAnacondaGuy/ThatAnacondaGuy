@@ -8,8 +8,6 @@ import json
 import math
 import os
 import pathlib
-import re
-import sys
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -29,15 +27,6 @@ STILL = "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
 
 # line icons from Lucide, tool logos from Simple Icons and LightGBM (see art/LICENSES.md)
 ICONS = json.loads((ART / "icons.json").read_text())
-
-# 5x7 pixel digits for the cards the snakes hold
-DIGITS = {k: v.split() for k, v in {
-    "0": "01110 10001 10011 10101 11001 10001 01110", "1": "00100 01100 00100 00100 00100 00100 01110",
-    "2": "01110 10001 00001 00110 01000 10000 11111", "3": "11110 00001 00001 01110 00001 00001 11110",
-    "4": "00010 00110 01010 10010 11111 00010 00010", "5": "11111 10000 11110 00001 00001 10001 01110",
-    "6": "01110 10000 10000 11110 10001 10001 01110", "7": "11111 00001 00010 00100 01000 01000 01000",
-    "8": "01110 10001 10001 01110 10001 10001 01110", "9": "01110 10001 10001 01111 00001 00001 01110",
-}.items()}
 
 
 def width(text, size, weight=500):
@@ -458,24 +447,11 @@ def divider():
             f"<style>.d{{animation:d 5s ease-in-out infinite}}@keyframes d{{0%,30%,100%{{opacity:1}}12%{{opacity:.45}}}}{STILL}</style>{body}</svg>")
 
 
-def counter(number):
-    """The still copy used until the live counter is online."""
-    digits = f"{min(number, 99999):05d}"
-
-    def card(m):
-        x, y = float(m[2]) - 5, float(m[3]) - 7
-        d = "".join(f"M{x + i * 2:g} {y + j * 2:g}h2v2h-2z" for j, row in enumerate(DIGITS[digits[int(m[1])]]) for i, on in enumerate(row) if on == "1")
-        return f"<path d='{d}' fill='#3a2c22'/>"
-    return re.sub(r"\{\{(\d),([\d.]+),([\d.]+)\}\}", card, (ROOT / "counter" / "template.svg").read_text())
-
-
 def main():
     data = fetch()
     OUT.mkdir(exist_ok=True)
     pictures = {"stats": stats_card(data), "info": info_card(data), "info-small": info_card(data, True), "year": skin(data),
                 "tech": tech_card(), "tech-small": tech_card(True), "divider": divider()}
-    if not (OUT / "counter.svg").exists() or "--counter" in sys.argv:
-        pictures["counter"] = counter(0)
     for name, site, handle, load in (("leetcode", "LeetCode", LEETCODE, leetcode), ("codeforces", "Codeforces", CODEFORCES, codeforces)):
         try:
             pictures[name] = solver_card(site, handle, load())

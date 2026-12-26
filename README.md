@@ -7,9 +7,9 @@
 
 <p>
   <picture>
-    <source media="(min-width: 646px) and (max-width: 732px), (min-width: 946px) and (max-width: 1099px)" srcset="assets/counter.svg" width="300">
-    <source media="(min-width: 733px) and (max-width: 767px), (min-width: 1100px) and (max-width: 1268px)" srcset="assets/counter.svg" width="380">
-    <img src="assets/counter.svg" width="500" alt="Visitor counter held by five pixel snakes">
+    <source media="(min-width: 646px) and (max-width: 732px), (min-width: 946px) and (max-width: 1099px)" srcset="https://snake-counter.vercel.app/api/counter" width="300">
+    <source media="(min-width: 733px) and (max-width: 767px), (min-width: 1100px) and (max-width: 1268px)" srcset="https://snake-counter.vercel.app/api/counter" width="380">
+    <img src="https://snake-counter.vercel.app/api/counter" width="500" alt="Visitor counter held by five pixel snakes">
   </picture>
   <br>
   <picture>
