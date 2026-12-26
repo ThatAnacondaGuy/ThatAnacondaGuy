@@ -5,7 +5,7 @@
 <p align="center">
   <br/>
   <picture>
-    <source media="(min-width: 650px) and (max-width: 810px), (min-width: 1012px) and (max-width: 1172px)" srcset="assets/counter.svg" width="280">
+    <source media="(min-width: 650px) and (max-width: 767px), (min-width: 950px) and (max-width: 1172px)" srcset="assets/counter.svg" width="280">
     <img src="assets/counter.svg" width="440" alt="Visitor counter held by five pixel snakes">
   </picture>
 </p>
@@ -19,7 +19,7 @@
 
 <p align="center">
   <picture>
-    <source media="(min-width: 650px) and (max-width: 810px), (min-width: 1012px) and (max-width: 1172px)" srcset="assets/stats.svg" width="280">
+    <source media="(min-width: 650px) and (max-width: 767px), (min-width: 950px) and (max-width: 1172px)" srcset="assets/stats.svg" width="280">
     <img src="assets/stats.svg" width="440" alt="GitHub stats">
   </picture>
 </p>
