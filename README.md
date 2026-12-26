@@ -22,6 +22,13 @@
 <br clear="both"/>
 
 <p align="center">
+  <picture>
+    <source media="(max-width: 680px), (min-width: 768px) and (max-width: 984px), (min-width: 1012px) and (max-width: 1048px)" srcset="assets/info-small.svg">
+    <img src="assets/info.svg" width="100%" alt="Aniket on GitHub: activity, community, repositories, issues and pull requests, and languages">
+  </picture>
+</p>
+
+<p align="center">
   <img src="assets/year.svg" width="100%" alt="My last year of contributions as python skin: one scale per day, taller and more golden on busy days">
 </p>
 
@@ -91,7 +98,10 @@
 <h3 align="center">Languages, Frameworks, Tools</h3>
 
 <p align="center">
-  <img src="assets/tech.svg" width="100%" alt="Tech stack. AI: PyTorch, LightGBM, scikit-learn, Transformers, Ollama. Front end: React, TypeScript, Tailwind, Vite, HTML, CSS. Back end: Python, FastAPI, Node.js, Express, C++. Data and hardware: DuckDB, MongoDB, InfluxDB, Redis, Docker, MQTT, ESP32.">
+  <picture>
+    <source media="(max-width: 680px), (min-width: 768px) and (max-width: 984px), (min-width: 1012px) and (max-width: 1048px)" srcset="assets/tech-small.svg">
+    <img src="assets/tech.svg" width="100%" alt="Tech stack. AI: PyTorch, LightGBM, scikit-learn, Transformers, Ollama. Front end: React, TypeScript, Tailwind, Vite, HTML, CSS. Back end: Python, FastAPI, Node.js, Express, C++. Data and hardware: DuckDB, MongoDB, InfluxDB, Redis, Docker, MQTT, ESP32.">
+  </picture>
 </p>
 
 <p align="center"><img src="assets/divider.svg" width="200" alt=""></p>

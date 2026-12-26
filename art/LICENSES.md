@@ -95,7 +95,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ```
 
-## Lucide icons (used in scripts/update.py)
+## Lucide icons (in icons.json)
 
 ```
 ISC License
@@ -142,3 +142,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Tool logos (in icons.json)
+
+From Simple Icons 16.41.0 (https://simpleicons.org), released under CC0 1.0. Very dark logos are lightened so they show on black.
+The LightGBM logo comes from the LightGBM project (https://github.com/microsoft/LightGBM), MIT License, Copyright (c) Microsoft Corporation.
+
+Every logo is a trademark of its owner and is only used to name the tool.
