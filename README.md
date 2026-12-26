@@ -21,21 +21,25 @@
 </p>
 
 <p align="center">
+  <a href="https://www.linkedin.com/in/thatanacondaguy"><picture>
+    <source media="(min-width: 630px) and (max-width: 676px), (min-width: 933px) and (max-width: 979px), (min-width: 1012px) and (max-width: 1043px)" srcset="assets/link-linkedin.svg" width="148">
+    <source media="(max-width: 354px), (min-width: 428px) and (max-width: 509px), (min-width: 677px) and (max-width: 812px), (min-width: 980px) and (max-width: 1011px), (min-width: 1044px) and (max-width: 1155px)" srcset="assets/link-linkedin.svg" width="112">
+    <img src="assets/link-linkedin.svg" width="134" alt="LinkedIn"></picture></a>
   <a href="https://www.reddit.com/user/DevOpsDreamer"><picture>
-    <source media="(min-width: 493px) and (max-width: 569px), (min-width: 796px) and (max-width: 872px)" srcset="assets/link-reddit.svg" width="160">
-    <source media="(min-width: 570px) and (max-width: 648px), (min-width: 873px) and (max-width: 951px)" srcset="assets/link-reddit.svg" width="114">
+    <source media="(min-width: 630px) and (max-width: 676px), (min-width: 933px) and (max-width: 979px), (min-width: 1012px) and (max-width: 1043px)" srcset="assets/link-reddit.svg" width="148">
+    <source media="(max-width: 354px), (min-width: 428px) and (max-width: 509px), (min-width: 677px) and (max-width: 812px), (min-width: 980px) and (max-width: 1011px), (min-width: 1044px) and (max-width: 1155px)" srcset="assets/link-reddit.svg" width="112">
     <img src="assets/link-reddit.svg" width="134" alt="Reddit"></picture></a>
   <a href="https://leetcode.com/u/ThatAnacondaGuy/"><picture>
-    <source media="(min-width: 493px) and (max-width: 569px), (min-width: 796px) and (max-width: 872px)" srcset="assets/link-leetcode.svg" width="160">
-    <source media="(min-width: 570px) and (max-width: 648px), (min-width: 873px) and (max-width: 951px)" srcset="assets/link-leetcode.svg" width="114">
+    <source media="(min-width: 630px) and (max-width: 676px), (min-width: 933px) and (max-width: 979px), (min-width: 1012px) and (max-width: 1043px)" srcset="assets/link-leetcode.svg" width="148">
+    <source media="(max-width: 354px), (min-width: 428px) and (max-width: 509px), (min-width: 677px) and (max-width: 812px), (min-width: 980px) and (max-width: 1011px), (min-width: 1044px) and (max-width: 1155px)" srcset="assets/link-leetcode.svg" width="112">
     <img src="assets/link-leetcode.svg" width="134" alt="LeetCode"></picture></a>
   <a href="https://codeforces.com/profile/DevOpsDreamer"><picture>
-    <source media="(min-width: 493px) and (max-width: 569px), (min-width: 796px) and (max-width: 872px)" srcset="assets/link-codeforces.svg" width="160">
-    <source media="(min-width: 570px) and (max-width: 648px), (min-width: 873px) and (max-width: 951px)" srcset="assets/link-codeforces.svg" width="114">
+    <source media="(min-width: 630px) and (max-width: 676px), (min-width: 933px) and (max-width: 979px), (min-width: 1012px) and (max-width: 1043px)" srcset="assets/link-codeforces.svg" width="148">
+    <source media="(max-width: 354px), (min-width: 428px) and (max-width: 509px), (min-width: 677px) and (max-width: 812px), (min-width: 980px) and (max-width: 1011px), (min-width: 1044px) and (max-width: 1155px)" srcset="assets/link-codeforces.svg" width="112">
     <img src="assets/link-codeforces.svg" width="134" alt="Codeforces"></picture></a>
   <a href="https://orcid.org/0009-0005-4368-6254"><picture>
-    <source media="(min-width: 493px) and (max-width: 569px), (min-width: 796px) and (max-width: 872px)" srcset="assets/link-orcid.svg" width="160">
-    <source media="(min-width: 570px) and (max-width: 648px), (min-width: 873px) and (max-width: 951px)" srcset="assets/link-orcid.svg" width="114">
+    <source media="(min-width: 630px) and (max-width: 676px), (min-width: 933px) and (max-width: 979px), (min-width: 1012px) and (max-width: 1043px)" srcset="assets/link-orcid.svg" width="148">
+    <source media="(max-width: 354px), (min-width: 428px) and (max-width: 509px), (min-width: 677px) and (max-width: 812px), (min-width: 980px) and (max-width: 1011px), (min-width: 1044px) and (max-width: 1155px)" srcset="assets/link-orcid.svg" width="112">
     <img src="assets/link-orcid.svg" width="134" alt="ORCID"></picture></a>
 </p>
 

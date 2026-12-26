@@ -146,6 +146,7 @@ SOFTWARE.
 ## Tool and website logos (in icons.json)
 
 From Simple Icons 16.41.0 (https://simpleicons.org), released under CC0 1.0. Very dark logos are lightened so they show on black.
+The LinkedIn logo comes from Simple Icons 13.21.0, also CC0 1.0.
 The LightGBM logo comes from the LightGBM project (https://github.com/microsoft/LightGBM), MIT License, Copyright (c) Microsoft Corporation.
 
 Every logo is a trademark of its owner and is only used to name the tool or website.

@@ -72,8 +72,9 @@ def panel(w, h, name):
     if SEASON != "winter":
         return card
     css, flakes = snow(w, h, name)
-    return (f"{card}<style>{css}</style><clipPath id='card'><rect width='{w:g}' height='{h:g}' rx='12'/></clipPath>"
-            f"<g clip-path='url(#card)'>{''.join(flakes)}</g>{snow_cap(w, name)}")
+    lower = f"<rect y='5' width='{w:g}' height='{h - 5:g}' rx='12' fill='{PANEL}'/>"  # leaves room for the snow on top
+    return (f"{lower}<style>{css}</style><clipPath id='card'>{lower}</clipPath>"
+            f"<g clip-path='url(#card)'>{''.join(flakes)}</g>{snow_cap(w, name, 5)}")
 
 
 def svg(w, h, label, body, css=""):
@@ -124,20 +125,28 @@ def snow(w, h, name, zoom=1, more=1):
     return css, sheets
 
 
-def snow_cap(w, name, top=0, corner=12, deep=7):
-    """Snow resting along the top edge of a card: a thin layer that hangs down in soft rounded lumps."""
-    pick, x, lumps = random.Random(name + " cap"), corner * .35, ""
-    end, base = w - x, top + deep * .55
-    while x < end:
-        wide = pick.uniform(2.2, 7.5) * deep
-        if end - x - wide < 2.2 * deep:
-            wide = end - x
-        hang = base + min(wide * .42, deep * pick.uniform(.55, 1.5))
-        lumps += f"C{x + wide * .12:.1f} {hang:.1f} {x + wide * .88:.1f} {hang:.1f} {x + wide:.1f} {base:.1f}"
-        x += wide
-    side = top + corner * .55
-    d = (f"M{corner * .35:.1f} {base:.1f}{lumps}L{w - .3:g} {side:.1f}Q{w - corner * .3:.1f} {top} {w - corner} {top}H{corner}Q{corner * .3:.1f} {top} .3 {side:.1f}z")
-    return f"<path transform='translate(0 {deep * .16:.1f})' d='{d}' fill='#8fa3c4' fill-opacity='.55'/><path d='{d}' fill='#f3f6fb'/>"
+def snow_cap(w, name, top, corner=12, deep=5):
+    """A thin, uneven layer of snow lying on the top edge of a card. top is where the card starts."""
+    pick, x, upper, lower, under = random.Random(name + " cap"), corner * .3, [], [], []
+    waves = [(size, pick.uniform(.8, 1.25) * long, pick.uniform(0, 6.3)) for size, long in ((.24, 52), (.14, 21), (.07, 7))]
+    step = (w - 2 * x) / round((w - 2 * x) / 5)
+    while x < w - corner * .3 + .1:
+        side = min(x, w - x)
+        edge = top + .4 + (corner - math.sqrt(corner ** 2 - (corner - side) ** 2) if side < corner else 0)  # follows the round corner
+        thick = deep * (.5 + sum(size * math.sin(x / long + turn) for size, long, turn in waves)) * min(1, max(0, side - corner * .3) / corner / 1.6) ** .6
+        upper.append((x, edge - thick))
+        lower.append((x, edge))
+        under.append((x, edge + thick * .9))
+        x += step
+    def curve(points):
+        middle = [((a + c) / 2, (b + d) / 2) for (a, b), (c, d) in zip(points[1:], points[2:])]
+        return "".join(f"Q{a:.1f} {b:.2f} {c:.1f} {d:.2f}" for (a, b), (c, d) in zip(points[1:-1], middle[:-1] + points[-1:]))
+    def shape(over, below, fill):
+        (x1, y1), (x2, y2) = over[0], below[-1]
+        return f"<path d='M{x1:.1f} {y1:.2f}{curve(over)}L{x2:.1f} {y2:.2f}{curve(below[::-1])}z' fill='url(#{fill})'/>"
+    return ("<linearGradient id='cap' x2='0' y2='1'><stop stop-color='#fff'/><stop offset='1' stop-color='#d3deed'/></linearGradient>"
+            "<linearGradient id='frost' x2='0' y2='1'><stop stop-color='#dfe8f5' stop-opacity='.5'/><stop offset='1' stop-color='#dfe8f5' stop-opacity='0'/></linearGradient>"
+            + shape(lower, under, "frost") + shape(upper, lower, "cap"))
 
 
 def avatar():
@@ -515,7 +524,7 @@ def tech_card(small=False):
                ".l{animation:l 8s ease-in-out infinite}@keyframes l{0%,16%,100%{transform:translateY(0)}8%{transform:translateY(-3px)}}")
 
 
-LINKS = ["Reddit", "LeetCode", "Codeforces", "ORCID"]  # the web addresses are in README.md
+LINKS = ["LinkedIn", "Reddit", "LeetCode", "Codeforces", "ORCID"]  # the web addresses are in README.md
 
 
 def link_tile(name, place):
@@ -524,7 +533,7 @@ def link_tile(name, place):
     w, h, logo = 134, 50, ICONS["logos"][name]
     x = (w - 22 - 9 - width(name, 15)) / 2
     return svg(w, h, name, f"<rect x='.5' y='2.5' width='{w - 1}' height='{h - 5}' rx='9' fill='{PANEL}' stroke='#4a3a24'/>"
-               + (snow_cap(w, name, 2, 9, 4.2) if SEASON == "winter" else "")
+               + (snow_cap(w, name, 2.6, 9, 3) if SEASON == "winter" else "")
                + f"<svg class='l' style='animation-delay:{place * .3:.1f}s' x='{x:.1f}' y='14' width='22' height='22' viewBox='{logo['box']}'>{logo['art']}</svg>"
                + text(round(x + 31, 1), 30.2, name),
                ".l{animation:l 8s ease-in-out infinite}@keyframes l{0%,16%,100%{transform:translateY(0)}8%{transform:translateY(-2px)}}")
