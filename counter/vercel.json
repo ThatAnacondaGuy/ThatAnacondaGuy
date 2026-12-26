@@ -1,0 +1,3 @@
+{
+  "functions": { "api/counter.js": { "includeFiles": "template.svg" } }
+}
