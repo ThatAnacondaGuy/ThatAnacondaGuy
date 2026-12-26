@@ -4,7 +4,10 @@
 
 <p align="center">
   <br/>
-  <img src="assets/counter.svg" width="440" alt="Visitor counter held by five pixel snakes">
+  <picture>
+    <source media="(min-width: 650px) and (max-width: 810px), (min-width: 1012px) and (max-width: 1172px)" srcset="assets/counter.svg" width="280">
+    <img src="assets/counter.svg" width="440" alt="Visitor counter held by five pixel snakes">
+  </picture>
 </p>
 
 <h1 align="center">Aniket Ingale</h1>
@@ -15,7 +18,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/stats.svg" width="440" alt="GitHub stats">
+  <picture>
+    <source media="(min-width: 650px) and (max-width: 810px), (min-width: 1012px) and (max-width: 1172px)" srcset="assets/stats.svg" width="280">
+    <img src="assets/stats.svg" width="440" alt="GitHub stats">
+  </picture>
 </p>
 
 <br clear="both"/>
