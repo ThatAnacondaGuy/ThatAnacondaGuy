@@ -454,6 +454,8 @@ def skin(data):
     body, weeks = panel(w, h, "year"), {}
     for d in days:
         weeks.setdefault(d["week"], []).append(d)
+    for week, group in weeks.items():  # a week that has just begun still gets its whole row, or its first block would stand outside the skin
+        group += [{"n": 0, "day": day} for day in range(7) if day not in {d["day"] for d in group}]
     for week, group in sorted(weeks.items()):
         out = ""
         for d in sorted(group, key=lambda d: d["day"]):
@@ -464,7 +466,7 @@ def skin(data):
                 left, right = mix(face, "#7a4205", .62), mix(face, "#3a1d04", .78)
             else:  # quiet days show the skin itself: dark blotches, left and right in turn
                 r = min(math.hypot((week - c) / 2.3, (d["day"] - side) / 2.4) for k in range(-1, 14) for c, side in ((k * 5, 6 * (k % 2)),))
-                up, face = 3, "#1b1411" if r < 1 else "#4d3721"
+                up, face = 3, "#2b2019" if r < 1 else "#4d3721"
                 left, right = mix(face, "#000000", .4), mix(face, "#000000", .6)
             a, b, y = dx * .9, dy * .9, y - up
             out += (f"<path d='M{x - a:.1f} {y:.1f}v{up:.1f}l{a:.1f} {b:.1f}v-{up:.1f}z' fill='{left}'/>"
