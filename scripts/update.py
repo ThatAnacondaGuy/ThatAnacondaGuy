@@ -524,18 +524,23 @@ def tech_card(small=False):
                ".l{animation:l 8s ease-in-out infinite}@keyframes l{0%,16%,100%{transform:translateY(0)}8%{transform:translateY(-3px)}}")
 
 
-LINKS = ["LinkedIn", "Reddit", "LeetCode", "Codeforces", "ORCID"]  # the web addresses are in README.md
+LINKS = ["Resume", "LinkedIn", "LeetCode", "Kaggle", "Hugging Face", "Deep-ML"]  # the web addresses are in README.md
 
 
 def link_tile(name, place):
     """A logo and a name. One picture each, because every tile opens its own page.
     The empty 2 above and below keep stacked rows apart."""
-    w, h, logo = 134, 50, ICONS["logos"][name]
-    x = (w - 22 - 9 - width(name, 15)) / 2
-    return svg(w, h, name, f"<rect x='.5' y='2.5' width='{w - 1}' height='{h - 5}' rx='9' fill='{PANEL}' stroke='#4a3a24'/>"
+    w, h, first = 134, 50, name == "Resume"  # the resume is the one people should open first, so it is gold
+    weight = 700 if first else 500
+    x = (w - 22 - 9 - width(name, 15, weight)) / 2
+    if first:
+        sign = f"<g class='l'>{icon('resume', x, 14, 22, PANEL)}</g>"
+    else:
+        logo = ICONS["logos"]["Transformers" if name == "Hugging Face" else name]  # they share a logo
+        sign = f"<svg class='l' style='animation-delay:{place * .3:.1f}s' x='{x:.1f}' y='14' width='22' height='22' viewBox='{logo['box']}'>{logo['art']}</svg>"
+    return svg(w, h, name, f"<rect x='.5' y='2.5' width='{w - 1}' height='{h - 5}' rx='9' fill='{GOLD if first else PANEL}' stroke='{GOLD if first else '#4a3a24'}'/>"
                + (snow_cap(w, name, 2.6, 9, 3) if SEASON == "winter" else "")
-               + f"<svg class='l' style='animation-delay:{place * .3:.1f}s' x='{x:.1f}' y='14' width='22' height='22' viewBox='{logo['box']}'>{logo['art']}</svg>"
-               + text(round(x + 31, 1), 30.2, name),
+               + sign + text(round(x + 31, 1), 30.2, name, 15, weight, PANEL if first else CREAM),
                ".l{animation:l 8s ease-in-out infinite}@keyframes l{0%,16%,100%{transform:translateY(0)}8%{transform:translateY(-2px)}}")
 
 
@@ -552,7 +557,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     pictures = {"stats": stats_card(data), "info": info_card(data), "info-small": info_card(data, True), "year": skin(data),
                 "tech": tech_card(), "tech-small": tech_card(True), "divider": divider(), "avatar": avatar()}
-    pictures.update({f"link-{name.lower()}": link_tile(name, i) for i, name in enumerate(LINKS)})
+    pictures.update({f"link-{name.lower().replace(' ', '-')}": link_tile(name, i) for i, name in enumerate(LINKS)})
     for name, site, handle, load in (("leetcode", "LeetCode", LEETCODE, leetcode), ("codeforces", "Codeforces", CODEFORCES, codeforces)):
         try:
             pictures[name] = solver_card(site, handle, load())

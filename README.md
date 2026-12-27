@@ -21,26 +21,42 @@
 </p>
 
 <p align="center">
+  <a href="https://thatanacondaguy.github.io/"><picture>
+    <source media="(min-width: 660px) and (max-width: 767px), (min-width: 945px) and (max-width: 1155px)" srcset="assets/link-resume.svg" width="180">
+    <source media="(min-width: 590px) and (max-width: 659px), (min-width: 870px) and (max-width: 944px)" srcset="assets/link-resume.svg" width="148">
+    <source media="(min-width: 1240px) and (max-width: 1287px)" srcset="assets/link-resume.svg" width="126">
+    <source media="(max-width: 354px), (min-width: 451px) and (max-width: 519px), (min-width: 768px) and (max-width: 809px), (min-width: 1156px) and (max-width: 1239px)" srcset="assets/link-resume.svg" width="112">
+    <img src="assets/link-resume.svg" width="134" alt="Resume"></picture></a>
   <a href="https://www.linkedin.com/in/thatanacondaguy"><picture>
-    <source media="(min-width: 630px) and (max-width: 676px), (min-width: 933px) and (max-width: 979px), (min-width: 1012px) and (max-width: 1043px)" srcset="assets/link-linkedin.svg" width="148">
-    <source media="(max-width: 354px), (min-width: 428px) and (max-width: 509px), (min-width: 677px) and (max-width: 812px), (min-width: 980px) and (max-width: 1011px), (min-width: 1044px) and (max-width: 1155px)" srcset="assets/link-linkedin.svg" width="112">
+    <source media="(min-width: 660px) and (max-width: 767px), (min-width: 945px) and (max-width: 1155px)" srcset="assets/link-linkedin.svg" width="180">
+    <source media="(min-width: 590px) and (max-width: 659px), (min-width: 870px) and (max-width: 944px)" srcset="assets/link-linkedin.svg" width="148">
+    <source media="(min-width: 1240px) and (max-width: 1287px)" srcset="assets/link-linkedin.svg" width="126">
+    <source media="(max-width: 354px), (min-width: 451px) and (max-width: 519px), (min-width: 768px) and (max-width: 809px), (min-width: 1156px) and (max-width: 1239px)" srcset="assets/link-linkedin.svg" width="112">
     <img src="assets/link-linkedin.svg" width="134" alt="LinkedIn"></picture></a>
-  <a href="https://www.reddit.com/user/DevOpsDreamer"><picture>
-    <source media="(min-width: 630px) and (max-width: 676px), (min-width: 933px) and (max-width: 979px), (min-width: 1012px) and (max-width: 1043px)" srcset="assets/link-reddit.svg" width="148">
-    <source media="(max-width: 354px), (min-width: 428px) and (max-width: 509px), (min-width: 677px) and (max-width: 812px), (min-width: 980px) and (max-width: 1011px), (min-width: 1044px) and (max-width: 1155px)" srcset="assets/link-reddit.svg" width="112">
-    <img src="assets/link-reddit.svg" width="134" alt="Reddit"></picture></a>
   <a href="https://leetcode.com/u/ThatAnacondaGuy/"><picture>
-    <source media="(min-width: 630px) and (max-width: 676px), (min-width: 933px) and (max-width: 979px), (min-width: 1012px) and (max-width: 1043px)" srcset="assets/link-leetcode.svg" width="148">
-    <source media="(max-width: 354px), (min-width: 428px) and (max-width: 509px), (min-width: 677px) and (max-width: 812px), (min-width: 980px) and (max-width: 1011px), (min-width: 1044px) and (max-width: 1155px)" srcset="assets/link-leetcode.svg" width="112">
+    <source media="(min-width: 660px) and (max-width: 767px), (min-width: 945px) and (max-width: 1155px)" srcset="assets/link-leetcode.svg" width="180">
+    <source media="(min-width: 590px) and (max-width: 659px), (min-width: 870px) and (max-width: 944px)" srcset="assets/link-leetcode.svg" width="148">
+    <source media="(min-width: 1240px) and (max-width: 1287px)" srcset="assets/link-leetcode.svg" width="126">
+    <source media="(max-width: 354px), (min-width: 451px) and (max-width: 519px), (min-width: 768px) and (max-width: 809px), (min-width: 1156px) and (max-width: 1239px)" srcset="assets/link-leetcode.svg" width="112">
     <img src="assets/link-leetcode.svg" width="134" alt="LeetCode"></picture></a>
-  <a href="https://codeforces.com/profile/DevOpsDreamer"><picture>
-    <source media="(min-width: 630px) and (max-width: 676px), (min-width: 933px) and (max-width: 979px), (min-width: 1012px) and (max-width: 1043px)" srcset="assets/link-codeforces.svg" width="148">
-    <source media="(max-width: 354px), (min-width: 428px) and (max-width: 509px), (min-width: 677px) and (max-width: 812px), (min-width: 980px) and (max-width: 1011px), (min-width: 1044px) and (max-width: 1155px)" srcset="assets/link-codeforces.svg" width="112">
-    <img src="assets/link-codeforces.svg" width="134" alt="Codeforces"></picture></a>
-  <a href="https://orcid.org/0009-0005-4368-6254"><picture>
-    <source media="(min-width: 630px) and (max-width: 676px), (min-width: 933px) and (max-width: 979px), (min-width: 1012px) and (max-width: 1043px)" srcset="assets/link-orcid.svg" width="148">
-    <source media="(max-width: 354px), (min-width: 428px) and (max-width: 509px), (min-width: 677px) and (max-width: 812px), (min-width: 980px) and (max-width: 1011px), (min-width: 1044px) and (max-width: 1155px)" srcset="assets/link-orcid.svg" width="112">
-    <img src="assets/link-orcid.svg" width="134" alt="ORCID"></picture></a>
+  <a href="https://www.kaggle.com/thatanacondaguy"><picture>
+    <source media="(min-width: 660px) and (max-width: 767px), (min-width: 945px) and (max-width: 1155px)" srcset="assets/link-kaggle.svg" width="180">
+    <source media="(min-width: 590px) and (max-width: 659px), (min-width: 870px) and (max-width: 944px)" srcset="assets/link-kaggle.svg" width="148">
+    <source media="(min-width: 1240px) and (max-width: 1287px)" srcset="assets/link-kaggle.svg" width="126">
+    <source media="(max-width: 354px), (min-width: 451px) and (max-width: 519px), (min-width: 768px) and (max-width: 809px), (min-width: 1156px) and (max-width: 1239px)" srcset="assets/link-kaggle.svg" width="112">
+    <img src="assets/link-kaggle.svg" width="134" alt="Kaggle"></picture></a>
+  <a href="https://huggingface.co/ThatAnacondaGuy"><picture>
+    <source media="(min-width: 660px) and (max-width: 767px), (min-width: 945px) and (max-width: 1155px)" srcset="assets/link-hugging-face.svg" width="180">
+    <source media="(min-width: 590px) and (max-width: 659px), (min-width: 870px) and (max-width: 944px)" srcset="assets/link-hugging-face.svg" width="148">
+    <source media="(min-width: 1240px) and (max-width: 1287px)" srcset="assets/link-hugging-face.svg" width="126">
+    <source media="(max-width: 354px), (min-width: 451px) and (max-width: 519px), (min-width: 768px) and (max-width: 809px), (min-width: 1156px) and (max-width: 1239px)" srcset="assets/link-hugging-face.svg" width="112">
+    <img src="assets/link-hugging-face.svg" width="134" alt="Hugging Face"></picture></a>
+  <a href="https://www.deep-ml.com/profile/14VhSpbBPTUVWXfdZJ8LjL8VCVJ3"><picture>
+    <source media="(min-width: 660px) and (max-width: 767px), (min-width: 945px) and (max-width: 1155px)" srcset="assets/link-deep-ml.svg" width="180">
+    <source media="(min-width: 590px) and (max-width: 659px), (min-width: 870px) and (max-width: 944px)" srcset="assets/link-deep-ml.svg" width="148">
+    <source media="(min-width: 1240px) and (max-width: 1287px)" srcset="assets/link-deep-ml.svg" width="126">
+    <source media="(max-width: 354px), (min-width: 451px) and (max-width: 519px), (min-width: 768px) and (max-width: 809px), (min-width: 1156px) and (max-width: 1239px)" srcset="assets/link-deep-ml.svg" width="112">
+    <img src="assets/link-deep-ml.svg" width="134" alt="Deep-ML"></picture></a>
 </p>
 
 <p align="center">
