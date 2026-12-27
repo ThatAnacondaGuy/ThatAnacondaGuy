@@ -153,4 +153,6 @@
 
 <p align="center"><img src="assets/divider.svg" width="200" alt=""></p>
 
+<p align="center"><img src="assets/tag.svg" width="330" alt="thatanacondaguy"></p>
+
 <p align="center">Python by day, pythons by night.</p>
